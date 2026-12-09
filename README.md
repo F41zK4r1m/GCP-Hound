@@ -9,7 +9,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![BloodHound Compatible](https://img.shields.io/badge/BloodHound-8.0+-red.svg)](https://bloodhound.specterops.io/)
+[![BloodHound Compatible](https://img.shields.io/badge/BloodHound-9.9+-red.svg)](https://bloodhound.specterops.io/)
 
 *Visualize complex GCP attack paths with the power of BloodHound*
 
@@ -35,7 +35,6 @@ The tool may currently lack many advanced features, but I'm committed to gradual
 
 ## Limitations
 
-**Search Functionality**: The BloodHound Community Edition UI currently does not support search for custom start/end nodes with GCP data. Analysis must be performed via direct Cypher queries. This is a limitation of the BloodHound platform, not GCP-Hound, and will be addressed if native support becomes available.
 - **API Coverage**: GCP-Hound relies on Google Cloud APIs for enumeration. Some APIs or services may be disabled in target projects by default, resulting in partial data collection. Enabling additional APIs (e.g., via the gcloud CLI) may improve coverage, but this tool is strictly read-only and does not modify cloud configurations.
 - - **User and Group Enumeration**: Unlike Azure Entra ID (AAD) or on-premises Active Directory, GCP does not reliably expose APIs to enumerate all users or groups within an organization or project by default. Enumeration of users and groups is only possible if the executing account has sufficient permissions (such as admin privileges or delegated directory roles). Otherwise, group/user visibility is limited or unavailable.
 - **Environment Scope**: The tool has primarily been tested in lab and CTF settings. Results in large-scale or production GCP organizations may be incomplete or contain gaps.
@@ -60,7 +59,7 @@ The tool may currently lack many advanced features, but I'm committed to gradual
 * 🌐 **Network Mapping** – VPC, subnets, firewall rules, and network topology
 * 🏢 **Organizational Structure** – Folder hierarchy and project organization mapping
 * 📚 **Logging Resource Discovery** – Log sinks, log buckets, and log metrics with attack edge modeling
-* 🎨 **Professional BloodHound Integration** – Custom GCP icons and OpenGraph compatibility
+* 🎨 **Professional BloodHound Integration** – Structured OpenGraph and saved queries
 
 ### **Future Enhancements (Planned)**
 - [ ] **Pub/Sub Enumeration** - Topics, subscriptions, and messaging analysis
@@ -74,8 +73,7 @@ The tool may currently lack many advanced features, but I'm committed to gradual
 - Multi-Hop Attack Chains – Complex privilege escalation and log access paths
 
 ### 🎨 **Professional BloodHound Integration**
-- **Custom GCP Icons** - Beautiful, distinct icons for each GCP resource type
-- **OpenGraph Compatibility** - Full BloodHound v8.0+ support
+- **OpenGraph Compatibility** - Structured OpenGraph support with BloodHound 9.9 or later
 - **Interactive Visualizations** - Explore attack paths through BloodHound's interface
 
 ## Installation & Setup
@@ -83,7 +81,7 @@ The tool may currently lack many advanced features, but I'm committed to gradual
 ### **Prerequisites**
 - Python 3.9 or higher
 - Access to target GCP environment(s)
-- BloodHound (8.0 or higher) Community Edition or Enterprise (optional, for visualization)
+- BloodHound 9.9 or later to install the extension bundle
 
 ### **1. Clone Repository**
 
@@ -128,17 +126,13 @@ gcloud auth application-default login
 gcloud auth login
 ```
 
-### **3. BloodHound Integration Setup to make the icons enable (Optional but Recommended)**
+### 3. Install the BloodHound extension
 
-To enable custom GCP icons and node types in BloodHound:
+In BloodHound 9.9 or later, open **Administration > OpenGraph Management** and upload [the GCP-Hound extension bundle](extension/GCP-Hound-Community-v1.0.0.zip) before importing collector output. The bundle installs the [schema](extension/schema.json) and the [saved queries](extension/saved_queries.json).
 
-```
-python3 register_gcp_nodes.py -s http://localhost:8080 -u admin -p password
-```
+#### Upgrade from 1.1.2 or earlier
 
-This step is required only once per BloodHound instance and enables:
-- ✅ Custom GCP icons in the BloodHound UI  
-- ✅ Enhanced visualization experience
+Install the bundle, run the updated collector, and import the new output. Update custom Cypher selectors to use the new kinds. For example, `GCPServiceAccount` becomes `GCP_ServiceAccount`, and `CanCreateKeys` becomes `GCP_CanCreateKeys`. Existing imports can still contain legacy node labels and edge kinds after reimport.
 
 ---
 
@@ -204,7 +198,7 @@ GCP-Hound performs analysis in **6 comprehensive phases**:
 3. 🗂️ **Resource Enumeration** – Discover service accounts, storage, BigQuery, GKE, compute, and logging resources
 4. 🔐 **Privilege Analysis** – Analyze service account permissions, logging access, and key access capabilities
 5. 🚨 **Privilege Escalation Detection** – Identify critical attack paths and escalation opportunities, including logging-based risks
-6. 📈 **BloodHound Export** – Generate OpenGraph JSON with custom GCP visualizations
+6. 📈 **BloodHound Export** – Generate structured OpenGraph JSON
 
 ### **BloodHound Import**
 
@@ -218,39 +212,9 @@ After analysis completes:
 
 ---
 
-## Enumerated Resources & Relationships
+## Node and edge kinds
 
-### **GCP Node Types**
-
-GCP-Hound currently enumerates **23 distinct GCP node types** across the Google Cloud ecosystem:
-
-| Category                  | Node Types                                               | Description                                            |
-|---------------------------|---------------------------------------------------------|--------------------------------------------------------|
-| **Identity & Access**     | `GCPUser`, `GCPGroup`, `GCPServiceAccount`, `GCPServiceAccountKey`, `GCPGoogleManagedSA`,`CanSignBlob`, `CanSignJWT`  | User identities, groups, and service accounts          |
-| **Organization**          | `GCPProject`, `GCPFolder`, `GCPOrganization`                           | Organizational structure and hierarchy                 |
-| **Compute & Containers**  | `GCPInstance`, `GCPCluster`, `GCPNode`                                 | Compute Engine VMs and GKE clusters                    |
-| **Storage & Data**        | `GCPBucket`, `GCPDataset`, `GCPSecret`, `GCPFunction`                 | Storage, BigQuery, Secret Manager, Cloud Functions     |
-| **Networking**            | `GCPNetwork`, `GCPVPC`, `GCPSubnet`, `GCPFirewall`, `GCPRole`         | Network infrastructure and roles                       |
-| **Additional Services**   | `GCPPubSubTopic`, `GCPCloudFunction`, `GCPKMSKey`                     | Messaging, serverless, and encryption                  |
-| **Logging & Monitoring**  | `GCPLogSink`, `GCPLogBucket`, `GCPLogMetric`                          | Logging sinks, log buckets, and log metrics            |
-
-
-*Note: While `GCPPubSubTopic` is registered as a node type, **Pub/Sub enumeration is not yet implemented** in the current collectors.*
-
-
-### **Attack Relationship Types**
-
-| Edge Type | Risk Level | Description |
-|-----------|------------|-------------|
-| `CanCreateKeys` | **CRITICAL** | Ability to create service account keys (direct privilege escalation) |
-| `CanImpersonate` | **HIGH** | Service account impersonation capabilities |
-| `CanReadSecrets` and `CanReadSecretsInProject`| **HIGH** | shows which account hold privileged access to secrets |
-| `CanListKeys` | **MEDIUM** | Ability to enumerate existing service account keys |
-| `ContainsServiceAccount` | **LOW** | Project ownership of service accounts |
-| `OwnsStorageBucket` | **MEDIUM** | Resource ownership relationships |
-| `HasGoogleOwnedSA` | **INFO** | Indicates that a GCP project relies on a Google-managed service account for certain internal operations or APIs. |
-| `CanModifyBucketPoliciesInProject` | **HIGH** | Indicates that an identity (user, SA) has permissions to modify storage bucket policies at the project scope, supporting privilege escalation scenarios. |
-| `BelongsTo` | **INFO** | Resource-to-project associations |
+The [schema](extension/schema.json) lists the ten node kinds used by the exporter. GCP resources can carry both a specific kind and `GCP_Resource`. The schema also lists edge kinds and their traversability for native pathfinding.
 
 ### **Understanding Attack Paths**
 
@@ -265,27 +229,13 @@ GCP-Hound focuses on discovering privilege escalation opportunities through:
 
 ## 🎨 BloodHound Visualization
 
-### **Custom GCP Node Types**
-- 🔐 **Service Accounts** – Green user-secret icon
-- 📁 **Projects** – Red folder-open icon
-- 🗄️ **Storage Buckets** – Blue database icon
-- 📊 **BigQuery Datasets** – Purple chart-bar icon
-- 👤 **Users** – Brown user-circle icon
-- 🟣 **Log Sinks** – Purple stream icon
-- 📨 **Log Buckets** – Teal inbox icon
-- 📈 **Log Metrics** – Gold chart-line icon
+### Pathfinding
 
-### **Attack Relationship Types**
-- **CanCreateKeys** - CRITICAL service account key creation
-- **CanImpersonate** - HIGH-risk service account impersonation
-- **CanSignBlob** - HIGH-risk, where identity (user or service account) has the `iam.serviceAccounts.signBlob` permission on service account.
-- **CanSignJWT** - HIGH-risk, where `iam.serviceAccounts.signJwt` permission allows an identity to sign a JSON Web Token (JWT) using a target service account's identity
-- **CanListKeys** - MEDIUM key enumeration capabilities
-- **BelongsTo** - Resource ownership relationships
+The schema uses account credential and service account IAM policy edges for native pathfinding. Inspect resource hierarchy, service account attachment, and other contextual edges in Cypher.
 
 ### **Useful BloodHound Queries**
 
-Find the existing Cypher examples in [saved_queries.json](extension/saved_queries.json). Copy a query into **Explore > Cypher** after importing GCP-Hound data, or browse the published queries in the [BloodHound Query Library](https://queries.specterops.io/?source=https%3A%2F%2Fraw.githubusercontent.com%2FF41zK4r1m%2FGCP-Hound%2Frefs%2Fheads%2Fmain%2Fextension%2Fsaved_queries.json&sourceLabel=GCP-Hound).
+Find the existing Cypher examples in [saved_queries.json](extension/saved_queries.json). After installing the bundle and importing data, open **Explore > Cypher** to run the saved queries. You can also browse the published queries in the [BloodHound Query Library](https://queries.specterops.io/?source=https%3A%2F%2Fraw.githubusercontent.com%2FF41zK4r1m%2FGCP-Hound%2Frefs%2Fheads%2Fmain%2Fextension%2Fsaved_queries.json&sourceLabel=GCP-Hound).
 
 <img width="1146" height="723" alt="image" src="https://github.com/user-attachments/assets/cd86829b-1628-4c6f-8d46-a107ecb36a0c" />
 
@@ -316,7 +266,7 @@ Find the existing Cypher examples in [saved_queries.json](extension/saved_querie
 ⚠️ HIGH-risk escalation targets: 7
 
 [*] Phase 6: BloodHound Integration
-✅ Generated OpenGraph JSON with custom GCP icons
+✅ Generated OpenGraph JSON
 ✅ FINAL RESULT: 10 nodes, 24 edges
 📁 File: ./output/gcp-bhopengraph.json
 ```
@@ -399,10 +349,10 @@ GCP-Hound/
 ├── LICENSE
 ├── README.md
 ├── gcp-hound.py
-├── gcp-model.json
 ├── extension/
-│   └── saved_queries.json
-├── register_gcp_nodes.py
+│   ├── GCP-Hound-Community-v1.0.0.zip
+│   ├── saved_queries.json
+│   └── schema.json
 └── requirements.txt
 ```
 

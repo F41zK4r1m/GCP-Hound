@@ -1,0 +1,370 @@
+{
+  "schema": {
+    "name": "GCP-Hound",
+    "display_name": "GCP-Hound",
+    "version": "v1.0.0",
+    "namespace": "GCP"
+  },
+  "node_kinds": [
+    {
+      "name": "GCP_Bucket",
+      "display_name": "Storage Bucket",
+      "description": "Cloud Storage bucket.",
+      "is_display_kind": true,
+      "icon": "database",
+      "color": "#FBBC04"
+    },
+    {
+      "name": "GCP_Dataset",
+      "display_name": "BigQuery Dataset",
+      "description": "BigQuery dataset.",
+      "is_display_kind": true,
+      "icon": "chart-bar",
+      "color": "#EA4335"
+    },
+    {
+      "name": "GCP_GoogleManagedSA",
+      "display_name": "Google-managed Service Account",
+      "description": "Service account managed by Google for a cloud service.",
+      "is_display_kind": true,
+      "icon": "robot",
+      "color": "#9E9E9E"
+    },
+    {
+      "name": "GCP_LogBucket",
+      "display_name": "Log Bucket",
+      "description": "Cloud Logging bucket that stores log entries.",
+      "is_display_kind": true,
+      "icon": "inbox",
+      "color": "#06B6D4"
+    },
+    {
+      "name": "GCP_LogMetric",
+      "display_name": "Log Metric",
+      "description": "Metric derived from Cloud Logging entries.",
+      "is_display_kind": true,
+      "icon": "chart-line",
+      "color": "#F59E0B"
+    },
+    {
+      "name": "GCP_LogSink",
+      "display_name": "Log Sink",
+      "description": "Cloud Logging sink that routes log entries.",
+      "is_display_kind": true,
+      "icon": "stream",
+      "color": "#8B5CF6"
+    },
+    {
+      "name": "GCP_Project",
+      "display_name": "Project",
+      "description": "Google Cloud project.",
+      "is_display_kind": true,
+      "icon": "folder-open",
+      "color": "#34A853"
+    },
+    {
+      "name": "GCP_Resource",
+      "display_name": "Resource",
+      "description": "Common label for GCP resources and fallback kind for endpoints without a more specific label.",
+      "is_display_kind": false
+    },
+    {
+      "name": "GCP_ServiceAccount",
+      "display_name": "Service Account",
+      "description": "Google Cloud service account.",
+      "is_display_kind": true,
+      "icon": "user-tie",
+      "color": "#4285F4"
+    },
+    {
+      "name": "GCP_User",
+      "display_name": "User",
+      "description": "User principal associated with Google Cloud resources.",
+      "is_display_kind": true,
+      "icon": "user",
+      "color": "#FF9800"
+    }
+  ],
+  "relationship_kinds": [
+    {
+      "name": "GCP_AdministerProject",
+      "description": "Project binding with a role name that the collector identifies as administrative.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_BelongsTo",
+      "description": "A resource belongs to the target project or parent resource.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanAccessLogStream",
+      "description": "The principal has a reported grant to access the target log stream.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanChangeInstanceServiceAccount",
+      "description": "The principal has a reported permission to change instance service accounts in the project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanCreateCloudFunction",
+      "description": "The principal has a reported cloud function creation permission in the project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanCreateComputeInstance",
+      "description": "The principal has a reported Compute Engine instance creation permission in the project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanCreateKeys",
+      "description": "The principal has a reported permission to create a credential for the target service account. Organization policy can restrict key creation.",
+      "is_traversable": true
+    },
+    {
+      "name": "GCP_CanEditProject",
+      "description": "The principal has a project Editor binding.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateToAdmin",
+      "description": "Directory analysis flagged the target user as a privileged administrator. This edge records potential exposure.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaCloudfunctionsfunctionscreate",
+      "description": "The analyzer reported the cloudfunctions.functions.create permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaCloudfunctionsfunctionsupdate",
+      "description": "The analyzer reported the cloudfunctions.functions.update permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaCloudschedulerjobscreate",
+      "description": "The analyzer reported the cloudscheduler.jobs.create permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaComputeInstance",
+      "description": "The collector identified possible exposure involving the target Compute Engine instance.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaDeploymentmanagerdeploymentscreate",
+      "description": "The analyzer reported the deploymentmanager.deployments.create permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaGKECluster",
+      "description": "The collector identified possible exposure involving the target GKE cluster.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaGroup",
+      "description": "Directory analysis identified the target as a privileged group. This edge records potential exposure.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaIamrolesupdate",
+      "description": "The analyzer reported the iam.roles.update permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaOrgpolicypolicyset",
+      "description": "The analyzer reported the orgpolicy.policy.set permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaResourcemanagerfolderssetiampolicy",
+      "description": "The analyzer reported the resourcemanager.folders.setIamPolicy permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaResourcemanagerorganizationssetiampolicy",
+      "description": "The analyzer reported the resourcemanager.organizations.setIamPolicy permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaRunservicescreate",
+      "description": "The analyzer reported the run.services.create permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaServiceusageapikeyscreate",
+      "description": "The analyzer reported the serviceusage.apiKeys.create permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaServiceusageapikeyslist",
+      "description": "The analyzer reported the serviceusage.apiKeys.list permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanEscalateViaStoragehmackeyscreate",
+      "description": "The analyzer reported the storage.hmacKeys.create permission in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanGetAccessToken",
+      "description": "The principal has a reported permission to obtain short-lived access credentials for the target service account.",
+      "is_traversable": true
+    },
+    {
+      "name": "GCP_CanImpersonate",
+      "description": "The principal has a reported service account attachment permission or a role-based inference. Attachment by itself requires a compatible resource and permissions on that resource.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanListKeys",
+      "description": "The principal can enumerate key metadata for the target service account.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanManageSA",
+      "description": "The principal has a service account administrative grant inferred from an IAM role. The exact permissions vary by role.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanModifyBucketPoliciesInProject",
+      "description": "The principal has a reported permission to change bucket IAM policies in the target project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanModifyIamPolicy",
+      "description": "The principal has a reported permission to change the target service account IAM policy.",
+      "is_traversable": true
+    },
+    {
+      "name": "GCP_CanModifyProjectPolicy",
+      "description": "The collector identified permission to change IAM policy in the target project context.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanReadSecretMetadata",
+      "description": "The principal has a reported permission to read the target secret metadata.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanReadSecrets",
+      "description": "The principal has a reported grant to read secret versions for the target secret.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanReadSecretsInProject",
+      "description": "The principal has a reported project-scoped grant to read secret versions.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanSignBlob",
+      "description": "The principal has a reported ability to sign data as the target service account, which can authenticate as that account.",
+      "is_traversable": true
+    },
+    {
+      "name": "GCP_CanSignJWT",
+      "description": "The principal has a reported ability to sign JWTs as the target service account, which can authenticate as that account.",
+      "is_traversable": true
+    },
+    {
+      "name": "GCP_CanViewProject",
+      "description": "The principal has a Viewer or Browser binding in the project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanViewSensitiveLogs",
+      "description": "The collector identified access to the target log stream and classified it as sensitive.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_CanWriteToLogSink",
+      "description": "The target log sink uses the source service account as its writer identity.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_Contains",
+      "description": "A folder contains a child folder or project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_ContainsServiceAccount",
+      "description": "The project contains the target service account.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_HasGoogleOwnedSA",
+      "description": "A Google-managed service account appears in the source project IAM policy.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_HasRoleOnProject",
+      "description": "The source principal has a role binding in the target project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_HighPrivilegeServiceAccount",
+      "description": "The source service account has been classified as highly privileged in the target project based on IAM roles.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_ManageProjectBigQuery",
+      "description": "The principal has a BigQuery administrative role in the target project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_ManageProjectCompute",
+      "description": "The principal has a Compute Engine administrative role in the target project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_ManageProjectIAM",
+      "description": "The principal has an IAM administrative role associated with the target project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_ManageProjectStorage",
+      "description": "The principal has a Cloud Storage administrative role in the target project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_MemberOf",
+      "description": "Directory data reports membership in the target group.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_MemberOfProject",
+      "description": "The source user appears in an IAM binding for the target project.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_OwnsDataset",
+      "description": "The project contains the target BigQuery dataset.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_OwnsProject",
+      "description": "The collector classified the binding as project ownership based on the role name.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_OwnsSecret",
+      "description": "The project contains the target secret.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_OwnsStorageBucket",
+      "description": "The project contains the target Cloud Storage bucket.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_RelatedTo",
+      "description": "Fallback for a graph edge without an explicit kind.",
+      "is_traversable": false
+    },
+    {
+      "name": "GCP_UsesServiceAccount",
+      "description": "The source resource is configured to run with the target service account.",
+      "is_traversable": false
+    }
+  ]
+}

@@ -25,7 +25,6 @@ wheels/
 # Output files
 output/
 *.json
-!gcp_icons.json
 
 # Virtual environment
 .venv/
@@ -44,12 +43,12 @@ Thumbs.db
 
 # Credentials (IMPORTANT!)
 *.json
-!gcp_icons.json
 credentials.json
 service-account.json
 cred.json
 
 # Tracked BloodHound assets
+!/extension/schema.json
 !/extension/saved_queries.json
 
 # Logs

@@ -133,10 +133,7 @@ AUTHENTICATION:
     • (Optional) Google Workspace Admin API for user/group enumeration
 
 BLOODHOUND INTEGRATION:
-  To enable GCP object search in BloodHound UI, run the setup script first:
-    $ python3 register_gcp_nodes.py --url http://localhost:8080
-    
-  This registers custom GCP node types and icons (one-time setup per BloodHound instance)
+  Install extension/GCP-Hound-Community-v1.0.0.zip through BloodHound OpenGraph Management before importing data.
 
 Examples:
   # First authenticate with Google Cloud
@@ -654,9 +651,7 @@ For more authentication details: https://cloud.google.com/docs/authentication
             if logging_edges:
                 print(f"    4. Examine logging-based privilege escalation paths")
             print()
-            print(f"    💎 {colorize('Enable GCP Search & Icons:', TerminalColors.CYAN)}")
-            print(f"       python3 register_gcp_nodes.py --url http://localhost:8080")
-            print(f"       (One-time setup to make GCP objects searchable in BloodHound UI)")
+            print("    Install extension/GCP-Hound-Community-v1.0.0.zip before importing data.")
         else:
             print(f"    1. Check permissions and re-run with -d flag")
             print(f"    2. Enable required GCP APIs")
