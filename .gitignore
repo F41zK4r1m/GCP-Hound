@@ -49,5 +49,8 @@ credentials.json
 service-account.json
 cred.json
 
+# Tracked BloodHound assets
+!/extension/saved_queries.json
+
 # Logs
 *.log

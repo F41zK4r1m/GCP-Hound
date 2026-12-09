@@ -285,111 +285,11 @@ GCP-Hound focuses on discovering privilege escalation opportunities through:
 
 ### **Useful BloodHound Queries**
 
-**Show all critical attack paths:**
-
-```
-MATCH (n)-[r]->(m)
-WHERE r.riskLevel = "CRITICAL"
-RETURN n, r, m
-```
+Find the existing Cypher examples in [saved_queries.json](extension/saved_queries.json). Copy a query into **Explore > Cypher** after importing GCP-Hound data, or browse the published queries in the [BloodHound Query Library](https://queries.specterops.io/?source=https%3A%2F%2Fraw.githubusercontent.com%2FF41zK4r1m%2FGCP-Hound%2Frefs%2Fheads%2Fmain%2Fextension%2Fsaved_queries.json&sourceLabel=GCP-Hound).
 
 <img width="1146" height="723" alt="image" src="https://github.com/user-attachments/assets/cd86829b-1628-4c6f-8d46-a107ecb36a0c" />
 
-**Show complete GCP attack surface:**
-
-
-```
-MATCH (n:GCPResource)-[r]->(m:GCPResource)
-RETURN n, r, m LIMIT 100
-```
-
 <img width="1800" height="605" alt="image" src="https://github.com/user-attachments/assets/9710a6e1-72e8-4eb0-acd7-ad33378b7643" />
-
-
-#### More example queries
-
-- Basic Node Enumeration
-
-```
-// List all service accounts
-MATCH (sa:GCPServiceAccount) RETURN sa LIMIT 25
-
-// List all GCP projects  
-MATCH (p:GCPProject) RETURN p LIMIT 25
-
-// List all GCP resources
-MATCH (res:GCPResource) RETURN res LIMIT 25
-
-// Show all accounts with secret access
-MATCH p = ()-[r]->()
-WHERE type(r) IN ["CanReadSecrets", "CanReadSecretsInProject"]
-RETURN p
-LIMIT 50
-
-// Show owner/editor secret access
-MATCH p = (sa)-[r:CanReadSecretsInProject]->(proj)
-WHERE r.role IN ["roles/owner", "roles/editor"]
-RETURN p
-
-// Show service account with secret access
-MATCH p = (sa:GCPServiceAccount)-[r]->(target)
-WHERE type(r) IN ["CanReadSecrets", "CanReadSecretsInProject"]
-RETURN p
-
-// Show users with secret access
-MATCH p = (user:GCPUser)-[r]->(target)
-WHERE type(r) IN ["CanReadSecrets", "CanReadSecretsInProject"]
-RETURN p
-
-// List all storage buckets
-MATCH (b:GCPBucket) RETURN b LIMIT 25
-
-// List all BigQuery datasets
-MATCH (d:GCPDataset) RETURN d LIMIT 25
-
-// List all log sinks
-MATCH (ls:GCPLogSink) RETURN ls LIMIT 25
-
-// List all log buckets
-MATCH (lb:GCPLogBucket) RETURN lb LIMIT 25
-
-// Find all users or service accounts with access to log sinks
-MATCH (a)-[r:CanAccessLogStream|CanViewSensitiveLogs]->(ls:GCPLogSink) RETURN a, r, ls
-```
-
-- Relationship Discovery
-
-```
-// Show project-to-service-account relationships
-MATCH p=(project:GCPProject)-[r:ContainsServiceAccount]->(sa:GCPServiceAccount) RETURN p LIMIT 25
-
-// Explore all service account relationships
-MATCH (sa:GCPServiceAccount)-[r]->(target) RETURN sa, r, target LIMIT 25
-
-// Show all GCP resource relationships
-MATCH (res:GCPResource)-[r]->(target) RETURN res, r, target LIMIT 50
-
-// Find bucket ownership relationships
-MATCH p=(project:GCPProject)-[r:OwnsStorageBucket]->(bucket:GCPBucket) RETURN p LIMIT 25
-```
-
-- Critical Security Analysis
-
-```
-// CRITICAL: Find service account key creation privileges
-MATCH (source)-[r:CanCreateKeys]->(target) RETURN source, r, target
-
-// HIGH RISK: Service account impersonation paths
-MATCH (sa:GCPServiceAccount)-[r:CanImpersonate]->(target) RETURN sa, r, target LIMIT 25
-
-// List key enumeration capabilities
-MATCH (source)-[r:CanListKeys]->(target) RETURN source, r, target LIMIT 25
-
-// Show all privilege escalation edges
-MATCH (n)-[r]->(m) 
-WHERE type(r) IN ['CanCreateKeys', 'CanImpersonate', 'CanListKeys','CanSignBlob','CanSignJWT']
-RETURN n, r, m LIMIT 100
-```
 
 ---
 
@@ -500,6 +400,8 @@ GCP-Hound/
 ├── README.md
 ├── gcp-hound.py
 ├── gcp-model.json
+├── extension/
+│   └── saved_queries.json
 ├── register_gcp_nodes.py
 └── requirements.txt
 ```
