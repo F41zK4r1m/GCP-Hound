@@ -1,0 +1,136 @@
+{
+  "queries": [
+    {
+      "query_key": "GCP_show_all_critical_attack_paths",
+      "name": "Show all critical attack paths",
+      "query": "MATCH (n)-[r]->(m)\nWHERE r.riskLevel = \"CRITICAL\"\nRETURN n, r, m",
+      "category": "Critical Security Analysis"
+    },
+    {
+      "query_key": "GCP_show_complete_gcp_attack_surface",
+      "name": "Show complete GCP attack surface",
+      "query": "MATCH (n:GCP_Resource)-[r]->(m:GCP_Resource)\nRETURN n, r, m LIMIT 100",
+      "category": "Edge Discovery"
+    },
+    {
+      "query_key": "GCP_list_all_service_accounts",
+      "name": "List all service accounts",
+      "query": "MATCH (sa:GCP_ServiceAccount) RETURN sa LIMIT 25",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_list_all_gcp_projects",
+      "name": "List all GCP projects",
+      "query": "MATCH (p:GCP_Project) RETURN p LIMIT 25",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_list_all_gcp_resources",
+      "name": "List all GCP resources",
+      "query": "MATCH (res:GCP_Resource) RETURN res LIMIT 25",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_show_all_accounts_with_secret_access",
+      "name": "Show all accounts with secret access",
+      "query": "MATCH p = ()-[r]->()\nWHERE type(r) IN [\"GCP_CanReadSecrets\", \"GCP_CanReadSecretsInProject\"]\nRETURN p\nLIMIT 50",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_show_owner_editor_secret_access",
+      "name": "Show owner/editor secret access",
+      "query": "MATCH p = (sa)-[r:GCP_CanReadSecretsInProject]->(proj)\nWHERE r.role IN [\"roles/owner\", \"roles/editor\"]\nRETURN p",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_show_service_account_with_secret_access",
+      "name": "Show service account with secret access",
+      "query": "MATCH p = (sa:GCP_ServiceAccount)-[r]->(target)\nWHERE type(r) IN [\"GCP_CanReadSecrets\", \"GCP_CanReadSecretsInProject\"]\nRETURN p",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_show_users_with_secret_access",
+      "name": "Show users with secret access",
+      "query": "MATCH p = (user:GCP_User)-[r]->(target)\nWHERE type(r) IN [\"GCP_CanReadSecrets\", \"GCP_CanReadSecretsInProject\"]\nRETURN p",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_list_all_storage_buckets",
+      "name": "List all storage buckets",
+      "query": "MATCH (b:GCP_Bucket) RETURN b LIMIT 25",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_list_all_bigquery_datasets",
+      "name": "List all BigQuery datasets",
+      "query": "MATCH (d:GCP_Dataset) RETURN d LIMIT 25",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_list_all_log_sinks",
+      "name": "List all log sinks",
+      "query": "MATCH (ls:GCP_LogSink) RETURN ls LIMIT 25",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_list_all_log_buckets",
+      "name": "List all log buckets",
+      "query": "MATCH (lb:GCP_LogBucket) RETURN lb LIMIT 25",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_find_all_users_or_service_accounts_with_access_to_log_sinks",
+      "name": "Find all users or service accounts with access to log sinks",
+      "query": "MATCH (a)-[r:GCP_CanAccessLogStream|GCP_CanViewSensitiveLogs]->(ls:GCP_LogSink) RETURN a, r, ls",
+      "category": "Inventory"
+    },
+    {
+      "query_key": "GCP_show_project_to_service_account_edges",
+      "name": "Show project-to-service-account edges",
+      "query": "MATCH p=(project:GCP_Project)-[r:GCP_ContainsServiceAccount]->(sa:GCP_ServiceAccount) RETURN p LIMIT 25",
+      "category": "Edge Discovery"
+    },
+    {
+      "query_key": "GCP_explore_all_service_account_edges",
+      "name": "Explore all service account edges",
+      "query": "MATCH (sa:GCP_ServiceAccount)-[r]->(target) RETURN sa, r, target LIMIT 25",
+      "category": "Edge Discovery"
+    },
+    {
+      "query_key": "GCP_show_all_gcp_resource_edges",
+      "name": "Show all GCP resource edges",
+      "query": "MATCH (res:GCP_Resource)-[r]->(target) RETURN res, r, target LIMIT 50",
+      "category": "Edge Discovery"
+    },
+    {
+      "query_key": "GCP_find_bucket_ownership_edges",
+      "name": "Find bucket ownership edges",
+      "query": "MATCH p=(project:GCP_Project)-[r:GCP_OwnsStorageBucket]->(bucket:GCP_Bucket) RETURN p LIMIT 25",
+      "category": "Edge Discovery"
+    },
+    {
+      "query_key": "GCP_critical_find_service_account_key_creation_privileges",
+      "name": "CRITICAL: Find service account key creation privileges",
+      "query": "MATCH (source)-[r:GCP_CanCreateKeys]->(target) RETURN source, r, target",
+      "category": "Critical Security Analysis"
+    },
+    {
+      "query_key": "GCP_high_risk_service_account_impersonation_paths",
+      "name": "HIGH RISK: Service account impersonation paths",
+      "query": "MATCH (sa:GCP_ServiceAccount)-[r:GCP_CanImpersonate]->(target) RETURN sa, r, target LIMIT 25",
+      "category": "Critical Security Analysis"
+    },
+    {
+      "query_key": "GCP_list_key_enumeration_capabilities",
+      "name": "List key enumeration capabilities",
+      "query": "MATCH (source)-[r:GCP_CanListKeys]->(target) RETURN source, r, target LIMIT 25",
+      "category": "Critical Security Analysis"
+    },
+    {
+      "query_key": "GCP_show_all_privilege_escalation_edges",
+      "name": "Show all privilege escalation edges",
+      "query": "MATCH (n)-[r]->(m)\nWHERE type(r) IN ['GCP_CanCreateKeys', 'GCP_CanImpersonate', 'GCP_CanListKeys','GCP_CanSignBlob','GCP_CanSignJWT']\nRETURN n, r, m LIMIT 100",
+      "category": "Critical Security Analysis"
+    }
+  ]
+}

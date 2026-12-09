@@ -376,7 +376,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
             # FIXED: Only 2 kinds maximum
             gmsa_node = Node(
                 id=gmsa_email,
-                kinds=["GCPGoogleManagedSA", "GCPServiceAccount"],
+                kinds=["GCP_GoogleManagedSA", "GCP_ServiceAccount"],
                 properties=Properties(**sanitized_properties)
             )
             graph.add_node(gmsa_node)
@@ -420,7 +420,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
             # FIXED: Only 2 kinds maximum
             user_node = Node(
                 id=user_email,
-                kinds=["GCPUser", "GCPResource"],
+                kinds=["GCP_User", "GCP_Resource"],
                 properties=Properties(**sanitized_properties)
             )
             graph.add_node(user_node)
@@ -480,7 +480,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         # FIXED: Only 2 kinds maximum
         sa_node = Node(
             id=sa_email,
-            kinds=["GCPServiceAccount", "GCPResource"],
+            kinds=["GCP_ServiceAccount", "GCP_Resource"],
             properties=Properties(**sanitized_properties)
         )
         graph.add_node(sa_node)
@@ -530,7 +530,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         # FIXED: Only 2 kinds maximum
         proj_node = Node(
             id=project_id,
-            kinds=["GCPProject", "GCPResource"],
+            kinds=["GCP_Project", "GCP_Resource"],
             properties=Properties(**sanitized_properties)
         )
         graph.add_node(proj_node)
@@ -579,7 +579,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         # FIXED: Only 2 kinds maximum
         bucket_node = Node(
             id=bucket_name,
-            kinds=["GCPBucket", "GCPResource"],
+            kinds=["GCP_Bucket", "GCP_Resource"],
             properties=Properties(**sanitized_properties)
         )
         graph.add_node(bucket_node)
@@ -628,7 +628,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         # Create node with canonical ID - FIXED: Only 2 kinds maximum
         bq_node = Node(
             id=canonical_dataset_id,
-            kinds=["GCPDataset", "GCPResource"],
+            kinds=["GCP_Dataset", "GCP_Resource"],
             properties=Properties(**sanitized_properties)
         )
         graph.add_node(bq_node)
@@ -647,7 +647,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
             print(f"[WARNING] Skipping log sink with invalid ID: {sink}")
             continue
         
-        # Determine if this is a log stream but keep GCPLogSink kind for UI compatibility
+        # Determine if this is a log stream but keep GCP_LogSink kind for UI compatibility
         is_stream = sink.get('type') == 'log_stream' or sink.get('isLogStream') is True
         
         clean_properties = {
@@ -682,10 +682,10 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         
         sanitized_properties = {k: sanitize_property_value(v) for k, v in clean_properties.items()}
         
-        # Use GCPLogSink kind for UI compatibility - FIXED: Only 2 kinds maximum
+        # Use GCP_LogSink kind for UI compatibility - FIXED: Only 2 kinds maximum
         sink_node = Node(
             id=sink_id,
-            kinds=["GCPLogSink", "GCPResource"],
+            kinds=["GCP_LogSink", "GCP_Resource"],
             properties=Properties(**sanitized_properties)
         )
         graph.add_node(sink_node)
@@ -731,7 +731,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         # FIXED: Only 2 kinds maximum
         log_bucket_node = Node(
             id=bucket_id,
-            kinds=["GCPLogBucket", "GCPResource"],
+            kinds=["GCP_LogBucket", "GCP_Resource"],
             properties=Properties(**sanitized_properties)
         )
         graph.add_node(log_bucket_node)
@@ -775,7 +775,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         # FIXED: Only 2 kinds maximum
         metric_node = Node(
             id=metric_id,
-            kinds=["GCPLogMetric", "GCPResource"],
+            kinds=["GCP_LogMetric", "GCP_Resource"],
             properties=Properties(**sanitized_properties)
         )
         graph.add_node(metric_node)
@@ -834,7 +834,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         # FIXED: Only 2 kinds maximum
         user_node = Node(
             id=current_user,
-            kinds=["GCPUser", "GCPResource"],
+            kinds=["GCP_User", "GCP_Resource"],
             properties=Properties(**sanitized_properties)
         )
         graph.add_node(user_node)
@@ -962,7 +962,8 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
             print(f"[DEBUG] ❌ Skipping edge to missing node: {actual_start} -> {actual_end}")
             continue
         
-        # Process valid edges
+        # Namespace the exported kind after applying legacy kind and endpoint rules.
+        kind = f"GCP_{kind}"
         edge = Edge(
             start_node=actual_start,
             end_node=actual_end,
@@ -1012,7 +1013,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
             service_match = re.search(r"@gcp-sa-([a-z0-9\-]+)\.", node_id)
             service_name = service_match.group(1) if service_match else "unknown"
             return (
-                ["GCPGoogleManagedSA", "GCPServiceAccount"],
+                ["GCP_GoogleManagedSA", "GCP_ServiceAccount"],
                 f"Google-managed {service_name.replace('-', ' ').title()} Service Account"
             )
         
@@ -1023,7 +1024,7 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
             if service_match:
                 service_name = service_match.group(1).replace('-', ' ').title()
                 return (
-                    ["GCPGoogleManagedSA", "GCPServiceAccount"],
+                    ["GCP_GoogleManagedSA", "GCP_ServiceAccount"],
                     f"Google {service_name} Service Robot"
                 )
         
@@ -1034,19 +1035,19 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
             if node_id.startswith("user-"):
                 sa_name = node_id.split("@")[0].replace("user-", "")
                 return (
-                    ["GCPServiceAccount", "GCPResource"],
+                    ["GCP_ServiceAccount", "GCP_Resource"],
                     f"Service Account: {sa_name}"
                 )
             else:
                 return (
-                    ["GCPServiceAccount", "GCPResource"],
+                    ["GCP_ServiceAccount", "GCP_Resource"],
                     "GCP Service Account"
                 )
         
         # GCP User (has @ but NOT a service account)
         if "@" in node_id and "gserviceaccount.com" not in node_id:
             return (
-                ["GCPUser", "GCPResource"],
+                ["GCP_User", "GCP_Resource"],
                 f"GCP User: {node_id}"
             )
         
@@ -1054,48 +1055,48 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
         if node_id.startswith("gcp-project-"):
             project_id = node_id.replace("gcp-project-", "")
             return (
-                ["GCPProject", "GCPResource"],
+                ["GCP_Project", "GCP_Resource"],
                 f"GCP Project: {project_id}"
             )
         
         # Regular project ID pattern (lowercase alphanumeric with hyphens, 6-30 chars)
         if re.match(r"^[a-z][a-z0-9\-]{5,30}$", node_id) and ":" not in node_id:
             return (
-                ["GCPProject", "GCPResource"],
+                ["GCP_Project", "GCP_Resource"],
                 f"GCP Project: {node_id}"
             )
         
         # Log sink/stream
         if "logstream:" in node_id or "sink:" in node_id:
             return (
-                ["GCPLogSink", "GCPResource"],
+                ["GCP_LogSink", "GCP_Resource"],
                 f"Log Stream: {node_id.split(':')[-1]}"
             )
         
         # Log bucket
         if "bucket:" in node_id and ("_Default" in node_id or "_Required" in node_id):
             return (
-                ["GCPLogBucket", "GCPResource"],
+                ["GCP_LogBucket", "GCP_Resource"],
                 f"Log Bucket: {node_id.split(':')[-1]}"
             )
         
         # Storage bucket (ends with .app or .appspot.com)
         if node_id.endswith(".app") or node_id.endswith(".appspot.com"):
             return (
-                ["GCPBucket", "GCPResource"],
+                ["GCP_Bucket", "GCP_Resource"],
                 f"Storage Bucket: {node_id}"
             )
         
         # Dataset (has gcp-bq-dataset prefix or contains dataset keyword)
         if node_id.startswith("gcp-bq-dataset-") or "dataset" in node_id.lower():
             return (
-                ["GCPDataset", "GCPResource"],
+                ["GCP_Dataset", "GCP_Resource"],
                 f"BigQuery Dataset: {node_id}"
             )
         
         # Fallback - generic resource
         return (
-            ["GCPResource"],
+            ["GCP_Resource"],
             f"GCP Resource: {node_id}"
         )
     
@@ -1109,13 +1110,13 @@ def export_bloodhound_json(computers, users, projects, groups, service_accounts,
 
                 # OLD LOGIC (kept for reference)
                 # if "@gserviceaccount.com" in node_id:
-                #     kinds = ["GCPServiceAccount", "GCPResource"]
+                #     kinds = ["GCP_ServiceAccount", "GCP_Resource"]
                 #     desc = "Auto-created service account node (missing from data)"
                 # elif "logstream:" in node_id or "sink:" in node_id:
-                #     kinds = ["GCPLogSink", "GCPResource"]
+                #     kinds = ["GCP_LogSink", "GCP_Resource"]
                 #     desc = "Auto-created log stream node (missing from data)"
                 # else:
-                #     kinds = ["GCPResource"]
+                #     kinds = ["GCP_Resource"]
                 #     desc = "Auto-created node (missing from data)"
                 # Create node with minimal properties
                 graph.add_node(Node(
