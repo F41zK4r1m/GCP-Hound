@@ -216,53 +216,6 @@ After analysis completes:
 
 The [schema](extension/schema.json) lists the ten node kinds used by the exporter. GCP resources can carry both a specific kind and `GCP_Resource`. The schema also lists edge kinds and their traversability for native pathfinding.
 
-### Graph model
-
-This example shows four common connections. Solid arrows are traversable in BloodHound pathfinding. Dashed arrows are non-traversable.
-
-```mermaid
-flowchart LR
-    User["GCP_User"]
-    Account["GCP_ServiceAccount"]
-    Project["GCP_Project"]
-    Bucket["GCP_Bucket"]
-    Sink["GCP_LogSink"]
-
-    User -->|"GCP_CanGetAccessToken"| Account
-    Project -. "GCP_ContainsServiceAccount" .-> Account
-    Project -. "GCP_OwnsStorageBucket" .-> Bucket
-    Account -. "GCP_CanWriteToLogSink" .-> Sink
-```
-
-<details>
-<summary>Edge reference</summary>
-
-| Edge kind | Start node kind | End node kind | Traversable |
-| --- | --- | --- | --- |
-| `GCP_CanCreateKeys` | `GCP_User`, `GCP_ServiceAccount` | `GCP_ServiceAccount` | Yes |
-| `GCP_CanGetAccessToken` | `GCP_User`, `GCP_ServiceAccount` | `GCP_ServiceAccount` | Yes |
-| `GCP_CanModifyIamPolicy` | `GCP_User`, `GCP_ServiceAccount` | `GCP_ServiceAccount` | Yes |
-| `GCP_CanSignBlob` | `GCP_User`, `GCP_ServiceAccount` | `GCP_ServiceAccount` | Yes |
-| `GCP_CanSignJWT` | `GCP_User`, `GCP_ServiceAccount` | `GCP_ServiceAccount` | Yes |
-| `GCP_CanImpersonate` | `GCP_User`, `GCP_ServiceAccount` | `GCP_ServiceAccount` | No |
-| `GCP_CanListKeys` | `GCP_User`, `GCP_ServiceAccount` | `GCP_ServiceAccount` | No |
-| `GCP_CanManageSA` | `GCP_User`, `GCP_ServiceAccount` | `GCP_ServiceAccount` | No |
-| `GCP_HasRoleOnProject` | `GCP_User`, `GCP_ServiceAccount` | `GCP_Project` | No |
-| `GCP_OwnsProject` | `GCP_User`, `GCP_ServiceAccount` | `GCP_Project` | No |
-| `GCP_MemberOfProject` | `GCP_User` | `GCP_Project` | No |
-| `GCP_HighPrivilegeServiceAccount` | `GCP_ServiceAccount` | `GCP_Project` | No |
-| `GCP_ContainsServiceAccount` | `GCP_Project` | `GCP_ServiceAccount` | No |
-| `GCP_HasGoogleOwnedSA` | `GCP_Project` | `GCP_GoogleManagedSA` | No |
-| `GCP_OwnsStorageBucket` | `GCP_Project` | `GCP_Bucket` | No |
-| `GCP_OwnsDataset` | `GCP_Project` | `GCP_Dataset` | No |
-| `GCP_CanAccessLogStream` | `GCP_User`, `GCP_ServiceAccount` | `GCP_LogSink` | No |
-| `GCP_CanViewSensitiveLogs` | `GCP_User`, `GCP_ServiceAccount` | `GCP_LogSink` | No |
-| `GCP_CanWriteToLogSink` | `GCP_ServiceAccount` | `GCP_LogSink` | No |
-
-</details>
-
-Google-managed service accounts also carry the `GCP_ServiceAccount` kind. The exporter can include `GCP_LogBucket`, `GCP_LogMetric`, and fallback `GCP_Resource` nodes as inventory without connecting edges. The exporter emits edges only when it can resolve both endpoints. The [schema](extension/schema.json) lists all declared edge kinds.
-
 ### **Understanding Attack Paths**
 
 GCP-Hound focuses on discovering privilege escalation opportunities through:
