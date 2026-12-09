@@ -132,7 +132,7 @@ In BloodHound 9.9 or later, open **Administration > OpenGraph Management** and u
 
 #### Upgrade from 1.1.2 or earlier
 
-Install the bundle, run the updated collector, and import the new output. Update custom Cypher selectors to use the new kinds. For example, `GCPServiceAccount` becomes `GCP_ServiceAccount`, and `CanCreateKeys` becomes `GCP_CanCreateKeys`. Existing imports can still contain legacy node labels and edge kinds after reimport.
+Delete the old GCP-Hound graph data and Cypher queries. Install the extension bundle, run the updated collector, and ingest the new output.
 
 ---
 
