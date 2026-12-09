@@ -218,28 +218,72 @@ The [schema](extension/schema.json) lists the ten node kinds used by the exporte
 
 ### Graph model
 
-Solid arrows are traversable in BloodHound pathfinding. Dashed arrows show contextual edges. Each label names an edge kind or a group of kinds with the same direction.
+Solid arrows are traversable in BloodHound pathfinding. Dashed arrows are non-traversable.
+
+**Service account access**
+
+The two `GCP_ServiceAccount` boxes represent distinct accounts.
 
 ```mermaid
 flowchart LR
-    Principal["GCP_User or GCP_ServiceAccount"]
+    User["GCP_User"]
+    Source["GCP_ServiceAccount"]
+    Target["GCP_ServiceAccount"]
+
+    User -->|"GCP_CanCreateKeys"| Target
+    User -->|"GCP_CanGetAccessToken"| Target
+    User -->|"GCP_CanModifyIamPolicy"| Target
+    User -->|"GCP_CanSignBlob"| Target
+    User -->|"GCP_CanSignJWT"| Target
+    User -. "GCP_CanImpersonate" .-> Target
+    User -. "GCP_CanListKeys" .-> Target
+    User -. "GCP_CanManageSA" .-> Target
+    Source -->|"GCP_CanCreateKeys"| Target
+    Source -->|"GCP_CanGetAccessToken"| Target
+    Source -->|"GCP_CanModifyIamPolicy"| Target
+    Source -->|"GCP_CanSignBlob"| Target
+    Source -->|"GCP_CanSignJWT"| Target
+    Source -. "GCP_CanImpersonate" .-> Target
+    Source -. "GCP_CanListKeys" .-> Target
+    Source -. "GCP_CanManageSA" .-> Target
+```
+
+**Projects and resources**
+
+```mermaid
+flowchart LR
+    User["GCP_User"]
     Account["GCP_ServiceAccount"]
     Managed["GCP_GoogleManagedSA"]
     Project["GCP_Project"]
     Bucket["GCP_Bucket"]
     Dataset["GCP_Dataset"]
-    LogSink["GCP_LogSink"]
 
-    Principal -->|"GCP_CanCreateKeys<br/>GCP_CanGetAccessToken<br/>GCP_CanModifyIamPolicy<br/>GCP_CanSignBlob<br/>GCP_CanSignJWT"| Account
-    Principal -. "GCP_CanImpersonate<br/>GCP_CanListKeys<br/>GCP_CanManageSA" .-> Account
-    Principal -. "GCP_HasRoleOnProject<br/>GCP_OwnsProject<br/>GCP_MemberOfProject<br/>Other project IAM and permission edges" .-> Project
+    User -. "GCP_HasRoleOnProject" .-> Project
+    User -. "GCP_OwnsProject" .-> Project
+    User -. "GCP_MemberOfProject" .-> Project
+    Account -. "GCP_HasRoleOnProject" .-> Project
+    Account -. "GCP_OwnsProject" .-> Project
     Account -. "GCP_HighPrivilegeServiceAccount" .-> Project
     Project -. "GCP_ContainsServiceAccount" .-> Account
     Project -. "GCP_HasGoogleOwnedSA" .-> Managed
     Project -. "GCP_OwnsStorageBucket" .-> Bucket
     Project -. "GCP_OwnsDataset" .-> Dataset
-    Principal -. "GCP_CanAccessLogStream<br/>GCP_CanViewSensitiveLogs" .-> LogSink
-    Account -. "GCP_CanWriteToLogSink" .-> LogSink
+```
+
+**Logging**
+
+```mermaid
+flowchart LR
+    User["GCP_User"]
+    Account["GCP_ServiceAccount"]
+    Sink["GCP_LogSink"]
+
+    User -. "GCP_CanAccessLogStream" .-> Sink
+    User -. "GCP_CanViewSensitiveLogs" .-> Sink
+    Account -. "GCP_CanAccessLogStream" .-> Sink
+    Account -. "GCP_CanViewSensitiveLogs" .-> Sink
+    Account -. "GCP_CanWriteToLogSink" .-> Sink
 ```
 
 Google-managed service accounts also carry the `GCP_ServiceAccount` kind. The exporter can include `GCP_LogBucket`, `GCP_LogMetric`, and fallback `GCP_Resource` nodes as inventory without connecting edges. The exporter emits edges only when it can resolve both endpoints. The [schema](extension/schema.json) lists all declared edge kinds.
